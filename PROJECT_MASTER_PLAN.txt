@@ -411,18 +411,61 @@ PHASE 9 - Prescription Management [IN PROGRESS]
        multi-page print test. A real hospital logo was not provided/uploaded.
        Keep Phase 9 IN PROGRESS until these print scenarios are verified.
 
-PHASE 10 - Medical Documents and Vitals [TODO]
-[TODO] Secure document metadata/access and visit-linked vitals.
+PHASE 10 - Medical Documents and Vitals [IN PROGRESS]
+[DONE] Private hospital-scoped patient document upload, listing, access logs,
+       and authorized downloads are implemented; files are validated and
+       stored outside public/static paths.
+[TODO] Visit-linked vitals and their role/tenant-scoped workflows.
 
 PHASE 11 - Multilingual Interface [TODO]
 [TODO] English, Hindi, Marathi localization foundations and user-facing strings.
 
-PHASE 12 - Offline-first Synchronization [TODO]
-[TODO] Offline patient registration and secure, conflict-aware synchronization.
+PHASE 12 - Offline-first Synchronization [IN PROGRESS]
+[IN PROGRESS] Installable PWA app shell, manifest, icons, and service worker;
+       API responses are deliberately not cached. Production app-shell loading
+       was browser-tested after assets were cached; installation UI itself
+       still needs verification on supported devices.
+[IN PROGRESS] Encrypted IndexedDB cache and operation queue for patients,
+       visits, and supported prescriptions; offline session restoration,
+       role-scoped access, status/retry UI, reconnect/manual sync, and logout
+       cleanup are implemented. Offline data is limited to previously
+       synchronized records for the selected hospital.
+[IN PROGRESS] Authenticated POST /api/offline/sync/ rechecks active hospital
+       membership and existing endpoint permissions, uses per-operation
+       idempotency keys, and detects stale updates rather than overwriting them.
+       Additive migration core.0010_offlinesyncoperation is applied locally.
+[DONE] Verification: all 97 Django core tests pass; Django system and
+       migration-drift checks pass, and migrations 0010-0013 are applied
+       locally without resetting existing data. Frontend ESLint and production
+       build pass (Vite reports the existing large-chunk warning). Browser
+       checks verified the cached production app shell can reopen offline,
+       including an unauthenticated /dashboard redirect without a page error;
+       an earlier mocked browser test verified offline patient registration
+       and reconnect synchronization. This was not a live authenticated
+       PostgreSQL browser session or a device-installed PWA test.
+[DONE] Phase 12 safety support: encrypted PostgreSQL and private-document
+       backups, retention/status tracking, safe test-only restore procedure,
+       hospital/role-authorized private document endpoints, and privacy-safe
+       API/sync failure monitoring are implemented. An encrypted database and
+       synthetic private-document archive were restored successfully to an
+       isolated throwaway PostgreSQL database and directory.
+[IN PROGRESS] Complete remaining authenticated browser scenarios for offline
+       edits, visits/prescriptions, conflicts, repeated sync/retry, and
+       tenant/role isolation; verify installation/standalone mode and live
+       backend synchronization on supported devices.
+[IN PROGRESS] Configure deployment-specific backup secrets, private-directory
+       ACLs, scheduler identity/frequency, and retention; repeat recovery in
+       the actual separate deployment test environment.
+[TODO] The backend is maintained in a nested Git repository excluded from the
+       frontend repository; push/deploy its API, models, and migrations
+       separately. Do not mark Phase 12 DONE until the outstanding browser,
+       deployment, and recovery checks are complete.
 
-PHASE 13 - Security, Consent, and Backup [TODO]
-[TODO] Auditing, consent management, encrypted backups, export, and security
-       validation. Avoid sensitive data in logs.
+PHASE 13 - Security, Consent, and Backup [IN PROGRESS]
+[DONE] Encrypted PostgreSQL and private-document backups, retention, run
+       status, and test-only recovery are implemented under Phase 12.
+[TODO] Consent management, data export, broader security validation, and any
+       remaining audit workflows. Avoid sensitive data in logs.
 
 PHASE 14 - Cross-Hospital Record Sharing [TODO]
 [TODO] Explicit consent and authorization workflow, scoped/expiring grants,

@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
+import OfflineSyncBar from './OfflineSyncBar';
 import useMediaQuery from '../hooks/useMediaQuery';
 
 const DRAWER_WIDTH = 240;
@@ -121,6 +122,7 @@ export default function MainLayout({ children }) {
           onToggleHoverEnter={handleToggleHoverEnter}
           onToggleHoverLeave={() => setFlyoutOpen(false)}
         />
+        <OfflineSyncBar />
         <main style={{ flex: 1, minHeight: 0, overflow: 'auto', color: 'hsl(var(--foreground))' }}>
           <div
             id="main-content"

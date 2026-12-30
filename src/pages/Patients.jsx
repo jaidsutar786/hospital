@@ -49,6 +49,12 @@ export default function Patients() {
   const [savingPatientId, setSavingPatientId] = useState('');
 
   useEffect(() => {
+    const refreshSyncedRecords = () => setReloadKey((key) => key + 1);
+    window.addEventListener('medirecord-data-synced', refreshSyncedRecords);
+    return () => window.removeEventListener('medirecord-data-synced', refreshSyncedRecords);
+  }, []);
+
+  useEffect(() => {
     let active = true;
     getPatients({
       page,
@@ -230,8 +236,10 @@ export default function Patients() {
                     <td>{patient.mobile || '—'}</td>
                     <td>{formatDate(patient.date_of_birth)}</td>
                     <td>
-                      <span className={`static-status ${statusClass(patient.is_active)}`}>
-                        {patient.is_active ? 'Active' : 'Inactive'}
+                      <span className={`static-status ${patient.offline_status === 'pending' ? 'is-pending' : statusClass(patient.is_active)}`}>
+                        {patient.offline_status === 'pending'
+                          ? 'Pending sync'
+                          : patient.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </td>
                     <td>

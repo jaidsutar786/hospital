@@ -1,5 +1,9 @@
 # Backend folder - not pushed to this repo
 backend/
+private-media/
+.private-documents-restore_test/
+.private-backups/
+*.pgdump.enc
 
 # Logs
 logs

@@ -305,7 +305,7 @@ function SelectedHospitalDashboard({ summary, activeMemberships }) {
 }
 
 export default function Dashboard() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const {
     activeMemberships,
     selectedMembership,
@@ -319,10 +319,12 @@ export default function Dashboard() {
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
   const selectedHospitalId = selectedMembership?.hospital_id;
+  const userId = user?.id;
+  const isSuperuser = user?.is_superuser;
 
   useEffect(() => {
     let active = true;
-    if (membershipsLoading || membershipsError || user?.is_superuser) {
+    if (authLoading || membershipsLoading || membershipsError || !userId || isSuperuser) {
       return () => { active = false; };
     }
 
@@ -353,16 +355,22 @@ export default function Dashboard() {
         })
         .finally(() => {
           if (active) {
-            setApplicationsForUserId(user.id);
+            setApplicationsForUserId(userId);
             setLoading(false);
           }
         });
     }
 
     return () => { active = false; };
-  }, [membershipsError, membershipsLoading, reloadKey, selectedHospitalId, user?.id, user?.is_superuser]);
+  }, [authLoading, isSuperuser, membershipsError, membershipsLoading, reloadKey, selectedHospitalId, userId]);
 
   const requestError = membershipsError || error;
+  if (authLoading) {
+    return <p className="hospital-dashboard-state" role="status">Loading hospital dashboard…</p>;
+  }
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
   if (requestError) {
     return (
       <div className="hospital-dashboard">

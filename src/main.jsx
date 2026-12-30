@@ -5,3 +5,13 @@ import App from './App.jsx'
 createRoot(document.getElementById('root')).render(
   <App />
 )
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((error) => {
+      window.dispatchEvent(new CustomEvent('medirecord-offline-error', {
+        detail: error.message || 'The offline application shell could not be installed.',
+      }));
+    });
+  });
+}

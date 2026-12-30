@@ -37,6 +37,12 @@ export default function VisitDetails() {
   const loading = loadedKey !== requestKey;
 
   useEffect(() => {
+    const refreshSyncedRecords = () => setReloadKey((key) => key + 1);
+    window.addEventListener('medirecord-data-synced', refreshSyncedRecords);
+    return () => window.removeEventListener('medirecord-data-synced', refreshSyncedRecords);
+  }, []);
+
+  useEffect(() => {
     let active = true;
     Promise.all([
       getVisit(visitId),

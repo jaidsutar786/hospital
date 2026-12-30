@@ -2576,6 +2576,124 @@ textarea {
   }
 }
 
+.offline-sync-bar {
+  display: grid;
+  gap: 6px;
+  padding: 8px 18px;
+  border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font-size: 12px;
+}
+
+.offline-sync-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.offline-connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.offline-connection.is-online {
+  color: hsl(var(--success));
+}
+
+.offline-connection.is-offline {
+  color: hsl(var(--destructive));
+}
+
+.offline-sync-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+
+.offline-sync-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.offline-sync-progress,
+.offline-sync-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.offline-sync-progress progress {
+  width: min(180px, 35vw);
+  accent-color: hsl(var(--primary));
+}
+
+.offline-sync-alert,
+.offline-sync-message.is-error {
+  color: hsl(var(--destructive));
+}
+
+.offline-sync-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.offline-sync-alert ul {
+  flex-basis: 100%;
+  margin-left: 22px;
+}
+
+.offline-sync-alert li {
+  margin: 3px 0;
+}
+
+.offline-sync-alert button {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+
+.offline-sync-message {
+  color: hsl(var(--success));
+}
+
+.offline-sync-warning {
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border: 1px solid hsl(var(--warning) / 0.45);
+  background: hsl(var(--warning) / 0.12);
+  color: hsl(var(--foreground));
+}
+
+.is-spinning {
+  animation: offline-sync-spin 1s linear infinite;
+}
+
+@keyframes offline-sync-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 600px) {
+  .offline-sync-bar {
+    padding: 8px 12px;
+  }
+}
+
 .platform-users-table th:nth-child(1),
 .platform-users-table td:nth-child(1) {
   width: 6%;

@@ -56,7 +56,7 @@ function PatientVisitHistory({
           <h2 id="patient-history-heading">Visit history</h2>
           <p>Consultations recorded for this patient</p>
         </div>
-        {canCreateVisit && patient.is_active && (
+        {canCreateVisit && patient.is_active && patient.offline_status !== 'pending' && (
           <Link className="admin-link-button" to={`/visits/new?patient=${patient.id}`}>
             New visit
           </Link>
@@ -305,6 +305,16 @@ export default function PatientDetails() {
     : '';
 
   useEffect(() => {
+    const refreshSyncedRecords = () => {
+      setReloadKey((key) => key + 1);
+      setHistoryReloadKey((key) => key + 1);
+      setPrescriptionReloadKey((key) => key + 1);
+    };
+    window.addEventListener('medirecord-data-synced', refreshSyncedRecords);
+    return () => window.removeEventListener('medirecord-data-synced', refreshSyncedRecords);
+  }, []);
+
+  useEffect(() => {
     let active = true;
     if (!selectedHospitalId) return () => { active = false; };
 
@@ -521,7 +531,8 @@ export default function PatientDetails() {
 
   const age = calculateAge(patient.date_of_birth);
   const ageLabel = age === null ? 'Not provided' : `${age} ${age === 1 ? 'year' : 'years'}`;
-  const statusLabel = patient.is_active ? 'Active' : 'Inactive';
+  const isPendingSync = patient.offline_status === 'pending';
+  const statusLabel = isPendingSync ? 'Pending sync' : patient.is_active ? 'Active' : 'Inactive';
   const latestVisit = historyLoading || history.error ? null : history.results[0] || null;
   const sections = [
     {
@@ -729,7 +740,7 @@ export default function PatientDetails() {
               <span>{patient.patient_number}</span>
               <span>{displayGender(patient.gender)}</span>
               <span>{ageLabel}</span>
-              <span className={`static-status ${patient.is_active ? 'is-active' : 'is-rejected'}`}>
+              <span className={`static-status ${isPendingSync ? 'is-pending' : patient.is_active ? 'is-active' : 'is-rejected'}`}>
                 {statusLabel}
               </span>
             </div>
@@ -754,13 +765,18 @@ export default function PatientDetails() {
                 : (patient.is_active ? 'Deactivate' : 'Reactivate')}
             </button>
           )}
-          {canCreateVisit && patient.is_active && (
+          {canCreateVisit && patient.is_active && !isPendingSync && (
             <Link className="admin-link-button" to={`/visits/new?patient=${patient.id}`}>
               Create visit
             </Link>
           )}
         </div>
       </header>
+      {isPendingSync && (
+        <p className="offline-sync-warning" role="status">
+          This registration is saved only on this device until synchronization succeeds.
+        </p>
+      )}
       {statusError && <p className="auth-error" role="alert">{statusError}</p>}
       {statusNotice && <p className="auth-success" role="status">{statusNotice}</p>}
 

@@ -60,6 +60,13 @@ npm run dev
 The Vite development server proxies `/api` requests to Django at port 8000.
 The API health endpoint is `http://127.0.0.1:8000/api/health/`.
 
+Offline synchronization and private data operations are documented in
+[OFFLINE_SYNC.md](./OFFLINE_SYNC.md),
+[backend/BACKUP_RECOVERY.md](./backend/BACKUP_RECOVERY.md) and
+[backend/SECURE_DOCUMENT_STORAGE.md](./backend/SECURE_DOCUMENT_STORAGE.md).
+The backend directory is maintained as a nested Git repository; backend
+changes must be pushed from that repository separately from the frontend.
+
 ## Hospital staff access
 
 After a platform administrator approves a hospital, its registering owner keeps

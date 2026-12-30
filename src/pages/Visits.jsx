@@ -36,6 +36,12 @@ export default function Visits() {
   const loading = loadedKey !== requestKey;
 
   useEffect(() => {
+    const refreshSyncedRecords = () => setReloadKey((key) => key + 1);
+    window.addEventListener('medirecord-data-synced', refreshSyncedRecords);
+    return () => window.removeEventListener('medirecord-data-synced', refreshSyncedRecords);
+  }, []);
+
+  useEffect(() => {
     let active = true;
     getVisits({ page, page_size: pageSize, ...(statusFilter ? { status: statusFilter } : {}) })
       .then((data) => {
@@ -143,7 +149,9 @@ export default function Visits() {
                     <td>{formatDate(visit.visit_datetime)}</td>
                     <td>
                       <span className={`static-status ${statusClass(visit.status)}`}>
-                        {visit.status.replaceAll('_', ' ')}
+                        {visit.offline_status === 'pending'
+                          ? `Pending sync · ${visit.status.replaceAll('_', ' ')}`
+                          : visit.status.replaceAll('_', ' ')}
                       </span>
                     </td>
                     <td>
