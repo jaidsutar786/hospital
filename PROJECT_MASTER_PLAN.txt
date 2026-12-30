@@ -1,0 +1,466 @@
+MEDIRECORD - MASTER PROJECT PLAN
+Multi-hospital patient record management SaaS for India
+
+STATUS KEY
+[TODO]      Not started
+[IN PROGRESS] Currently being implemented
+[DONE]      Implemented and verified
+[DONE WITH ADAPTATION] Implemented using the explicitly selected safe alternative
+[BLOCKED]   Waiting on a dependency or required decision
+
+PROJECT RULES
+- Work one phase/module at a time; do not start a later phase until the current
+  phase is implemented and tested.
+- Reuse the existing React Navbar, Sidebar, MainLayout, and theme CSS.
+- Use React, JavaScript, React Router DOM, Axios, Django, Django REST Framework,
+  JWT, Django ORM, and PostgreSQL. Do not use MySQL or MongoDB.
+- Enforce tenant separation in backend querysets, APIs, and permissions. Never
+  rely on frontend filtering for access control.
+- Never store plain-text passwords or commit secrets. Use environment variables.
+- Validate inputs, avoid duplicate implementations, and do not expose medical
+  information in logs.
+- Keep user-facing workflows simple, responsive, and suitable for small clinics.
+- Implement future features only in their assigned phase.
+- Update this file as work progresses. Mark an item DONE only after verification.
+
+PRODUCT REQUIREMENTS
+
+Tenancy and data protection
+[TODO] One shared SaaS application supports multiple hospitals.
+[IN PROGRESS] Patients, staff, and Phase 8 visits are hospital-isolated at API,
+       queryset, and permission levels. Other medical modules remain future work.
+[TODO] Cross-hospital records are never visible by default.
+[TODO] Sharing requires verified identity, explicit consent, limited scope,
+       expiry, authorization, and audit history.
+[TODO] Keep the architecture compatible with future ABDM integration.
+
+Roles and access control
+[DONE] Platform Admin: approve/reject hospital applications; suspend/reactivate
+       hospitals. Uses a Django superuser; platform settings remain future work.
+[DONE] Hospital Admin: manage hospital staff, membership roles/status, and
+       access for their hospital; patient registration/profile access is
+       hospital-scoped, while reports remain future work.
+[DONE] Doctor: read patient profiles and assigned-visit clinical details at an
+       active selected hospital; update clinical notes and visit status only
+       for visits assigned to that Doctor.
+[DONE] Receptionist: register/search patients, edit permitted basic patient
+       information, and create/manage operational visit details; clinical visit
+       fields are not returned or writable for this role.
+[DONE] Platform-admin APIs remain superuser-only. Hospital staff APIs require
+       an active Hospital Admin membership for the selected approved hospital;
+       Patient and Visit API permissions enforce the selected hospital and
+       role-based clinical confidentiality.
+
+Relational data model
+[TODO] Use PostgreSQL, UUID identifiers for important entities, foreign keys,
+       timestamps, indexes, and appropriate unique constraints.
+[DONE] Authentication/hospital: built-in users, UUID profiles, UUID hospitals,
+       hospital memberships, constrained multi-role assignments, invitations,
+       and staff-access audit events exist.
+[DONE] A user may belong to multiple hospitals through memberships.
+[DONE] Patients: UUID patient profiles, hospital-scoped patient numbers,
+       validation, tenant-isolated registration/search, and profile/history
+       presentation are implemented.
+[DONE] Visits: UUID visit records, hospital-scoped visit numbers, patient and
+       Doctor relations, status, timestamps, attribution, constraints, and
+       indexes are implemented in Phase 8.
+[IN PROGRESS] Prescriptions and prescription items are implemented in Phase 9;
+       medical documents, vitals, and allergies remain future work.
+[TODO] Security/consent: audit_logs, patient_consents, data_sharing_requests,
+       data_sharing_grants, and document_access_logs.
+[TODO] Keep future patient identity links, external health identifiers, consent,
+       health-record sharing, and sharing-access logs in the architecture.
+
+Authentication and hospital onboarding
+[ADAPTED] Existing Django User migrations were already applied, so MediRecord
+       preserves that user table and adds a UUID AccountProfile. This is not a
+       custom AUTH_USER_MODEL; a fresh database is required for that exact
+       first-migration requirement.
+[DONE] Hospital owner creates an account and submits hospital registration.
+[DONE] Platform Admin verifies registration before the owner receives Hospital
+       Admin membership access.
+[DONE] Hospital Admin invites doctors/receptionists; staff activate accounts
+       with a one-time expiring email link and set their own password.
+[DONE] Public staff registration cannot create memberships or unauthorized
+       hospitals; staff creation is authorized by the selected hospital API.
+[DONE] Email/username + password login, JWT access, rotating HttpOnly refresh
+       cookie, logout, password recovery, account validation, and protected
+       routes.
+[DONE] Platform superuser authorization, membership assignment, and
+       hospital-role authorization for staff management.
+[DONE] Users with multiple active hospital memberships select a workspace;
+       the backend validates the selected hospital on every scoped request.
+
+Frontend routes
+[DONE] Public auth: /login, /register, /forgot-password, /reset-password.
+[DONE] Hospital: /dashboard, /staff, and /staff/create are implemented.
+[DONE] Patient list, detail, registration, and edit routes are implemented.
+[DONE] Patient detail route includes profile sections and paginated visit history.
+[DONE] Visit list, create, and detail routes are implemented with role gating.
+[TODO] Prescription and settings routes remain assigned to later phases.
+[DONE] Platform Admin: /platform-admin, /platform-admin/hospitals, and
+       /platform-admin/users; hospital owners use /hospital-registration.
+[DONE] Implement ProtectedRoute, AuthContext, Axios API service, and login
+       protection while reusing the existing layout and theme.
+[DONE] Hospital Admin staff route enforcement, permission-derived navigation,
+       and multi-hospital selection.
+[DONE] Existing Sidebar, Navbar, MainLayout, and theme CSS are present and
+       inspected for reuse; do not recreate or redesign them without permission.
+
+Core patient workflow
+[DONE] Receptionist searches by patient name, mobile, or patient number.
+[DONE] Open an existing patient profile and register patients through the
+       hospital-scoped patient workflow.
+[DONE] Patient profiles show available personal/contact/address/emergency and
+       registration information; patient history remains empty until visits
+       are introduced in Phase 8.
+[DONE] Create a hospital-scoped visit; assigned Doctor records symptoms,
+       diagnosis, and consultation notes. Prescription remains a later phase.
+[DONE] Save visits and show newest-first paginated history on the patient profile.
+[TODO] Prevent unnecessary duplicate patient profiles.
+
+Future capabilities (implement only in their scheduled phases)
+[TODO] Marathi, Hindi, and English interface.
+[TODO] Offline-first patient registration with secure synchronization.
+[TODO] Lifetime history, encrypted backups, data export/portability.
+[TODO] Audit logs, consent, authorized cross-hospital sharing, ABDM integration.
+
+IMPLEMENTATION PHASES
+
+PHASE 1 - Project setup and PostgreSQL connection [DONE]
+[DONE] Inspect the existing project structure and retain the current React shell.
+[DONE] Add Django backend project structure and dependency manifest.
+[DONE] Configure PostgreSQL medirecord_db on localhost:5432 using environment
+       variables; never commit the database password.
+[DONE] Add development setup instructions and a safe environment example.
+[DONE] Add a minimal database health endpoint and focused success/failure tests.
+[DONE] Run Django configuration checks and focused backend tests.
+[DONE] Verify a real PostgreSQL connection using SELECT current_database(),
+       current_user; connected to medirecord_db as postgres.
+[DONE] User applied Django's built-in PostgreSQL migrations; existing auth,
+       admin, and session tables were verified before adding application models.
+
+PHASE 2 - Authentication [DONE WITH ADAPTATION]
+[DONE WITH ADAPTATION] Preserve existing applied Django User/auth migrations;
+       do not reset or delete the current database. Use the UUID AccountProfile
+       linked to the built-in User. The literal custom AUTH_USER_MODEL
+       first-migration requirement remains a documented deviation for a future
+       fresh database.
+[DONE] Add non-destructive PostgreSQL migrations for AccountProfile and
+       SimpleJWT refresh-token blacklist.
+[DONE] Registration validation, email/username login, hashed passwords, access
+       JWT, rotating HttpOnly refresh cookie, blacklist logout, and one-time
+       password reset email flow.
+[DONE] Frontend login/register/forgot/reset screens, AuthContext, Axios token
+       refresh, protected routes, responsive layout, and theme reuse.
+[DONE] Nine backend tests, Django checks, Python syntax checks, frontend
+       production build/lint, database migration verification, and browser/API
+       smoke checks.
+[DONE] Hospital membership assignments, multi-role permissions, staff
+       invitations, activation, and hospital-scoped staff routes are implemented
+       and tested in Phase 4.
+
+PHASE 3 - Hospital Registration and Management [DONE]
+[DONE] Hospital owner registration, platform review, approval/rejection,
+       suspension/reactivation, and owner Hospital Admin membership activation.
+[DONE] Platform overview and responsive hospital review screens.
+[DONE] Additive Hospital/HospitalMembership migration applied; focused API
+       tests cover permissions and valid/invalid status transitions.
+
+PHASE 4 - Hospital Staff Management, Multi-Role System, and Access Control [DONE]
+[DONE] Platform Admin screens manage hospital approval and platform-wide
+       account profiles with hospital, role, access-status, and hospital-name
+       search filters; each account shows its hospital memberships.
+[DONE] Hospital Admin staff screen uses a compact invite-first layout, clear
+       hospital-scoped access context, and invitation history on demand.
+[DONE] Hospital Admins manage Doctor/Receptionist roles, invitations, and access
+       within their own hospital.
+[DONE] A data-preserving migration moves existing membership roles into unique
+       role assignments, allowing one account to hold multiple roles per
+       hospital without duplicate role storage.
+[DONE] Hospital Admin staff creation is transactional, blocks duplicate
+       memberships and role escalation, and emails a one-time activation link.
+[DONE] Platform Admin cannot assign or edit hospital staff roles; role and
+       invitation management is hospital-scoped to Hospital Admin APIs/screens.
+[DONE] Gmail SMTP is selected from local backend/.env credentials; live delivery
+       requires the owner's Gmail App Password and is not verified here.
+[DONE] Invitation tokens are hashed at rest, expire after 72 hours, and support
+       acceptance, resend, and revoke; new accounts set their own passwords.
+[DONE] Hospital-scoped staff APIs verify the selected approved hospital and
+       active membership/role on every request; staff/role changes are audited.
+[DONE] Staff management, invitation activation, and hospital selection screens
+       reuse the existing layout/theme; navigation reflects selected roles.
+[DONE] Hospital Admin sidebar separates staff review (/staff) from staff
+       invitation creation/history (/staff/create).
+[DONE] Hospital Admin sidebar keeps hospital registration accessible while a
+       hospital workspace is selected, so owners can submit another hospital.
+[DONE] Hospital staff management shows a compact table with role/access/
+       invitation status indicators; profile, mobile, role, and access edits
+       use a focused edit dialog instead of always-visible table inputs.
+[DONE] Focused tests cover multi-role owner access, activation, duplicate
+       memberships, role restrictions, hospital isolation, inactive access,
+       and expired/revoked links.
+
+PHASE 5 - Hospital Dashboard [DONE]
+[DONE] GET /api/dashboard/summary/ validates the selected approved hospital and
+       the authenticated user's active hospital membership and role.
+[DONE] Return real hospital details and the local date; do not fabricate
+       patient or visit statistics before those modules exist.
+[DONE] Hospital Admin dashboard counts unique staff memberships, role totals,
+       active/inactive access, and unexpired pending invitations; multi-role
+       staff are counted once.
+[DONE] Recent staff activity is limited to the selected hospital, uses an
+       allowlist of known events, and omits raw audit details.
+[DONE] Doctor and Receptionist responses include hospital overview and their
+       roles, but omit staff-management statistics and activity.
+[DONE] Dashboard UI provides loading/error states, hospital overview,
+       role-aware staff summaries and working Hospital Admin shortcuts; users
+       with multiple active hospital memberships can switch workspaces.
+[DONE] Focused dashboard tests verify aggregation, expired invitation
+       exclusion, tenant isolation, role visibility, inactive/suspended access,
+       sanitized activity, and empty hospital activity.
+
+PHASE 6 - Patient Registration and Search [DONE]
+[DONE] Additive Patient model and migration provide UUID IDs, per-hospital
+       patient numbers, indexed fields, audit attribution, and active status.
+[DONE] GET/POST /api/patients/ list/search and register patients; GET/PATCH
+       /api/patients/<uuid>/ retrieve and update patient details.
+[DONE] Backend enforces active membership, approved selected hospital, and
+       hospital-scoped querysets; Hospital Admin/Receptionist can write and
+       Doctor can read. Client-supplied hospital/number/sequence are ignored.
+[DONE] Validate required name/mobile, phone format, date of birth, choices,
+       PIN code, search parameters, and page size; support pagination and
+       active/inactive filtering.
+[DONE] Patient numbers are generated under a transaction and hospital row lock;
+       database constraints enforce unique sequence and patient number per
+       hospital. Same mobile numbers may be reused.
+[DONE] Responsive patient list/search, detail, registration, and edit screens
+       reuse the existing application shell and show loading/error/empty states.
+[DONE] Hospital Admin/Receptionist can deactivate/reactivate patients from the
+       detail screen after confirmation; Doctors remain read-only.
+[DONE] API documentation: list/search accepts page, page_size, active
+       (active|inactive|all), search, and search_by (all|name|mobile|
+       patient_number); response is DRF pagination {count,next,previous,
+       results}. Registration accepts basic patient fields and returns the
+       patient object with generated id, patient_number, timestamps, and status.
+       Detail GET returns a patient object; PATCH accepts permitted patient
+       fields. Errors return field validation details or authorization errors.
+[DONE] Migration 0004_patient applied to the local medirecord_db; no database
+       reset or destructive migration was used.
+[DONE] Verification: 10 patient API tests (including tenant-input spoofing,
+       writer-only status changes, and concurrent numbering), full 38-test core
+       suite, Django checks, migration drift check, frontend lint/build, and
+       mocked browser list/search by name, mobile, and patient number,
+       registration validation, create/detail/edit, deactivate/reactivate,
+       and Doctor read-only navigation checks passed.
+
+PHASE 7 - Patient Profile and History [DONE]
+[DONE] Reuse the Phase 6 Patient model, GET /api/patients/<uuid>/ endpoint,
+       serializer, role permissions, selected-hospital context, and patient
+       detail route; no duplicate model/API or migration was needed.
+[DONE] Profile screen groups personal, contact, address, emergency-contact,
+       and registration information. Missing values display "Not provided";
+       age is calculated from date of birth using India local date.
+[DONE] Profile displays the selected hospital, patient number, active status,
+       registration date, and last-updated date. Registered-by is omitted
+       because the current authorized patient API does not expose it.
+[DONE] Hospital Admin/Receptionist edit and status actions remain available;
+       Doctor can read the profile but sees no write actions.
+[DONE] Patient data is cleared from the visible profile while a new patient or
+       selected-hospital context is loading; failed/cross-hospital detail
+       requests show the existing error state.
+[DONE] At Phase 7 completion, no Visit/History model existed, so the profile
+       showed a clear empty state. Phase 8 now supplies the hospital-scoped
+       Visit relation and replaces that placeholder with actual visit history.
+[DONE] Phase 7 required no schema migration or database reset.
+[DONE] Verification: 39 core backend tests pass, including authenticated role
+       reads, unauthenticated denial, missing/invalid IDs, inactive/suspended
+       access, and cross-hospital isolation. Django checks and migration drift
+       checks pass. Frontend lint/build pass; mocked browser smoke verified
+       profile sections, age, missing-value placeholders, empty history, and
+       authorized deactivate/reactivate actions.
+
+PHASE 8 - Visit Management [DONE]
+[DONE] Additive Visit model and migration 0005_visit provide UUID IDs,
+       hospital/patient/assigned-Doctor relations, per-hospital sequence and
+       visit number, In Progress default, status, clinical fields, timestamps,
+       attribution, unique constraints, and history/list indexes. Migration
+       0005_visit was applied locally without resetting or deleting data.
+[DONE] GET/POST /api/visits/ list and create hospital-scoped visit records;
+       GET/PATCH /api/visits/<uuid>/ retrieve/update a visit;
+       GET /api/visits/doctors/ returns active same-hospital Doctors;
+       GET /api/patients/<uuid>/history/ returns newest-first paginated history.
+[DONE] Visit creation accepts patient_id, assigned_doctor_id, and optional
+       visit_datetime; the API assigns the visit number and In Progress status.
+       List/history accept page and page_size; list also accepts status and
+       patient_id. Responses include visit/patient/Doctor identifiers, names,
+       datetime, status, timestamps, and can_edit_clinical; clinical fields are
+       returned only to a Doctor assigned to that visit.
+[DONE] Backend verifies the authenticated user's active membership and
+       selected approved hospital; querysets prevent cross-hospital access.
+       Creation requires an active same-hospital patient and active same-hospital
+       Doctor. Admin/Receptionist can create visits and manage assignment/time;
+       only the assigned Doctor can view/edit clinical details and complete the
+       visit. Receptionists/Admins never receive clinical fields; multi-role
+       users see clinical data only on visits assigned to their Doctor account.
+       Terminal visits cannot be reopened; closed visits reject clinical edits.
+[DONE] Visit numbering is allocated under an approved-hospital row lock in a
+       transaction and protected by database uniqueness constraints.
+[DONE] Responsive Visit list, create, and detail screens, doctor assignment,
+       status filtering, doctor clinical-note entry/completion, admin/
+       receptionist visit administration/cancellation, and patient-profile
+       paginated visit history reuse the existing application shell and API.
+[DONE] Verification: 9 focused Visit API tests pass, including concurrent
+       numbering, role-based clinical confidentiality, assigned-Doctor writes,
+       multi-role visibility, pagination, tenant isolation, and suspended access.
+       All 48 core backend
+       tests pass; Django checks and migration drift checks pass; frontend ESLint
+       and production build pass.
+[DONE] The earlier mocked browser smoke did not reach Visits because session
+       restoration remained at "Checking your session…". The user subsequently
+       confirmed that authenticated browser verification was completed manually.
+
+PHASE 9 - Prescription Management [IN PROGRESS]
+[DONE] Reused Prescription, PrescriptionItem, Visit, and Patient models and
+       existing APIs. No duplicate medicine catalog/table was added. Migration
+       0007_alter_prescriptionitem_frequency_and_more adds the quick frequency
+       options and makes route/quantity fields optional for new compact entries;
+       migration 0008_simplify_prescription_item_instructions adds free-text
+       medicine directions and makes the old structured directions optional.
+       Existing prescription rows and structured values are preserved.
+       Migrations 0006-0008 are applied locally without a database reset.
+[DONE] GET/POST /api/prescriptions/ and GET/PATCH
+       /api/prescriptions/<uuid>/ remain hospital-scoped. Doctors can manage
+       prescriptions only for their assigned visits. Receptionists can manage
+       prescriptions for visits in their selected hospital; the assigned Doctor
+       remains the recorded prescriber and the Receptionist remains the creator.
+       Create accepts visit_id, optional general_instructions, and medicine
+       entries; the server derives patient, Doctor, hospital, date, and number.
+       A new save is immediately recorded as Issued (no Draft step). Doctors
+       can still edit after visit completion; Receptionists can edit only while
+       the visit is In Progress. Cancelled records remain retained and cannot
+       be reopened.
+[DONE] GET /api/prescriptions/medicines/?search= supports medicine-name
+       suggestions from the current Doctor's history or the Receptionist's
+       selected-hospital history. Manual medicine names remain supported; no
+       cross-hospital prescription data is exposed.
+[DONE] Simplified the medicine-entry screen: the primary view asks for medicine
+       name and "How to take it?" directions. Dosage, frequency, duration, and
+       food instructions remain available under collapsed "More details
+       (optional)". New free-text directions are stored per medicine; the API
+       still accepts complete legacy structured entries. Patient and visit
+       information is not repeated in the prescription form. Multiple
+       medicines remain addable, editable, and removable; one optional
+       prescription-level note is retained. Patient profile history shows
+       prescription date, Doctor, medicine count, and a View Prescription link.
+[DONE] The clinical section is collapsed and optional. Replaced separate
+       "Save clinical details", "Mark visit complete", and "Save prescription"
+       controls with one final action. With medicine, it saves the prescription,
+       any Doctor-entered clinical details, and completes the visit in one
+       transaction. Without medicine, the same action can complete the visit
+       without creating a prescription. Visit administration controls remain
+       available under a collapsed section.
+[DONE] Role and tenant checks remain enforced: active Doctors in a hospital can
+       read that hospital's patient visit history and clinical notes; only the
+       visit's assigned Doctor can edit its clinical notes. Active Receptionists
+       manage prescriptions within their selected hospital and can complete
+       visits, but cannot read/edit clinical notes, cancel prescriptions, or
+       edit prescriptions after completion. Prescriber attribution stays with
+       the assigned Doctor. Hospital Admins remain unable to read prescriptions.
+       Number generation remains transactional and duplicate visit saves are
+       rejected. Visit cancellation/reassignment safeguards remain in place.
+[DONE] Verification: all 71 core backend tests pass, including Receptionist
+       permissions, hospital isolation, atomic prescription/visit completion,
+       no-prescription completion, and Doctor-only clinical details. Django
+       checks and migration drift checks pass; frontend ESLint and production
+       build pass.
+[DONE] Additive migration 0009_hospital_logo adds optional hospital logo storage;
+       migrations were applied without resetting the database or deleting
+       prescription/history records. PNG, JPEG, and WebP uploads are validated
+       for actual image content, a 2 MB limit, and bounded dimensions. The
+       Hospital Admin-only /api/hospitals/current/logo/ endpoint uses the
+       selected hospital membership, and Hospital Registration provides the
+       existing admin a logo upload/preview control.
+[DONE] Prescription detail responses now include that record's hospital name,
+       address, phone, email, optional logo URL, patient gender/date of birth,
+       and visit metadata. The existing scoped prescription queryset and
+       role-based permissions are unchanged. Doctor designation is not stored
+       in the current account/profile model and is not fabricated.
+[DONE] The visit prescription panel has a Print prescription action and a
+       separate A4 document with proportion-preserving optional logo,
+       hospital/patient/visit/Doctor details, structured and free-text medicine
+       directions, additional instructions, and a physical-signature area.
+       Print styles isolate the document from the app shell, retain readable
+       wrapping, and avoid splitting ordinary medicine blocks; long documents
+       can continue across pages. Historical structured medicine fields remain
+       available and are rendered alongside simplified directions.
+[DONE] Regression verification: 75 core backend tests pass, including scoped
+       logo upload, invalid-image rejection, Hospital Admin-only upload,
+       prescription metadata, and existing patient/visit/prescription tenant
+       and role tests. Django checks and migration drift checks pass; migration
+       0009 is applied locally. Frontend ESLint and production build pass.
+[DONE] Authenticated browser flow reached an existing patient, its prescription
+       history, the linked visit, and a saved prescription. Print-media rendering
+       showed the prescription document while hiding the app root/navigation;
+       the selected hospital has no logo, and the no-logo layout rendered
+       without a broken image.
+[IN PROGRESS] Native print-preview verification of exact A4 page output and
+       a real multi-page prescription remains pending. The available saved
+       browser record was a one-medicine cancelled demo/test entry, so it was
+       not treated as a valid clinical prescription or used to claim a
+       multi-page print test. A real hospital logo was not provided/uploaded.
+       Keep Phase 9 IN PROGRESS until these print scenarios are verified.
+
+PHASE 10 - Medical Documents and Vitals [TODO]
+[TODO] Secure document metadata/access and visit-linked vitals.
+
+PHASE 11 - Multilingual Interface [TODO]
+[TODO] English, Hindi, Marathi localization foundations and user-facing strings.
+
+PHASE 12 - Offline-first Synchronization [TODO]
+[TODO] Offline patient registration and secure, conflict-aware synchronization.
+
+PHASE 13 - Security, Consent, and Backup [TODO]
+[TODO] Auditing, consent management, encrypted backups, export, and security
+       validation. Avoid sensitive data in logs.
+
+PHASE 14 - Cross-Hospital Record Sharing [TODO]
+[TODO] Explicit consent and authorization workflow, scoped/expiring grants,
+       identity verification, access logs, and future ABDM compatibility.
+
+PHASE COMPLETION GATE
+- Do not mark a phase DONE until its code, migrations, and focused tests/checks
+  pass and its requirements above are complete.
+- Record any blocker here and stop before starting a dependent phase.
+
+CURRENT WORK
+Phases 1-8 are complete. Phase 8 Visit Management's authenticated browser
+verification was manually completed by the user. Phase 9 reuses the existing
+prescription and visit models/APIs and adds hospital-scoped logo storage and
+A4 printing without resetting the database or deleting records. Migration 0009
+is applied locally. The actual authenticated browser reached the saved
+prescription and print-media view; native print-preview page dimensions,
+multi-page behavior with a long real prescription, and a real-logo upload still
+need verification before Phase 9 can be marked DONE.
+Phase 2 preserves the existing Django User table and
+uses the non-destructive AccountProfile adaptation. The Phase 4 migration is
+applied to medirecord_db; existing membership role data was copied into the new
+role-assignment table before the legacy column was removed. The Phase 6 patient
+migration and Phase 8 Visit migration are applied locally. Phase 7's former
+empty-history state now uses Phase 8's real visit-history API. No superuser account
+or credentials were created; create the platform administrator locally with
+`python backend\manage.py createsuperuser`.
+Recent Hospital Admin staff UI: the management page uses a compact data table
+with separate role and invitation badges, no initials avatar, and an icon-only
+edit action. Editing opens a focused form for profile, role, and access changes;
+the dialog title and email heading were removed per the requested layout.
+Latest validation: all 75 core backend tests pass, Django system checks pass,
+no migration changes are pending, and frontend ESLint plus production build
+pass. Visit and Prescription API tests passed concurrent number generation.
+Migrations 0006-0009 are applied locally. Phase 7 mocked
+browser checks confirmed profile sections, age, missing
+value placeholders, empty history, and authorized status actions. Phase 6
+mocked browser checks confirmed patient list/search, registration validation,
+create/detail/edit, and Doctor read-only navigation. Existing dashboard and
+multi-hospital switching browser checks were previously verified with mocked
+API responses.

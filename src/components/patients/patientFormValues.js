@@ -1,0 +1,15 @@
+export const emptyPatientValues = {
+  full_name: '',
+  date_of_birth: '',
+  gender: '',
+  mobile: '',
+  alternate_mobile: '',
+  email: '',
+  blood_group: '',
+  address: '',
+  city: '',
+  state: '',
+  pincode: '',
+  emergency_contact_name: '',
+  emergency_contact_number: '',
+};

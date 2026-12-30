@@ -1,0 +1,282 @@
+LIGHT THEME CODE
+================
+
+This is the light theme used by the Tracker frontend, with reusable styles for
+cards/boxes, buttons, form fields, tables, badges, and modal panels.
+Copy this CSS into your app stylesheet (for example, src/index.css).
+
+/* Light theme color tokens (from src/index.css) */
+:root {
+  color-scheme: light;
+
+  --background: 210 40% 98%;
+  --foreground: 222 25% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 25% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 25% 12%;
+
+  --primary: 217 91% 45%;
+  --primary-foreground: 0 0% 100%;
+  --primary-hover: 217 91% 38%;
+
+  --secondary: 214 32% 94%;
+  --secondary-foreground: 222 25% 18%;
+  --muted: 214 32% 95%;
+  --muted-foreground: 215 16% 42%;
+  --accent: 214 95% 93%;
+  --accent-foreground: 217 91% 35%;
+
+  --destructive: 0 78% 56%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 145 63% 38%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 95% 50%;
+  --warning-foreground: 30 30% 12%;
+  --info: 199 89% 48%;
+  --info-foreground: 0 0% 100%;
+
+  --border: 214 25% 88%;
+  --input: 214 25% 88%;
+  --ring: 217 91% 45%;
+  --radius: 2px;
+
+  --navbar: 210 40% 98%;
+  --navbar-foreground: 222 25% 12%;
+
+  --sidebar-background: 220 30% 97%;
+  --sidebar-foreground: 222 20% 22%;
+  --sidebar-primary: 217 91% 45%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 217 91% 95%;
+  --sidebar-accent-foreground: 217 91% 30%;
+  --sidebar-border: 214 25% 90%;
+  --sidebar-ring: 217 91% 45%;
+
+  --type-story: 145 63% 42%;
+  --type-task: 217 91% 50%;
+  --type-bug: 0 78% 56%;
+  --type-epic: 270 70% 55%;
+
+  --priority-highest: 0 78% 56%;
+  --priority-high: 16 85% 55%;
+  --priority-medium: 38 95% 50%;
+  --priority-low: 199 89% 48%;
+  --priority-lowest: 215 16% 55%;
+
+  --column-bg: 214 32% 94%;
+  --table-header: 214 95% 93%;
+
+  --shadow-sm: 0 1px 2px hsl(222 25% 12% / 0.06);
+  --shadow-md: 0 4px 12px -2px hsl(222 25% 12% / 0.08);
+  --shadow-lg: 0 10px 30px -8px hsl(222 25% 12% / 0.15);
+}
+
+/* Global page and text styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Atlassian Sans", "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.42857;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reusable white boxes/cards */
+.theme-card,
+.theme-box {
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 16px;
+}
+
+.theme-card--elevated {
+  box-shadow: var(--shadow-md);
+}
+
+.theme-card__title {
+  margin: 0 0 8px;
+  color: hsl(var(--foreground));
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.theme-card__description {
+  margin: 0;
+  color: hsl(var(--muted-foreground));
+}
+
+/* Buttons */
+.theme-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 1px solid hsl(var(--primary));
+  border-radius: var(--radius);
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.theme-button:hover {
+  border-color: hsl(var(--primary-hover));
+  background: hsl(var(--primary-hover));
+}
+
+.theme-button--secondary {
+  border-color: hsl(var(--border));
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+}
+
+.theme-button--secondary:hover {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+/* Inputs, selects, and textareas */
+.theme-input,
+.theme-select,
+.theme-textarea {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  font: inherit;
+}
+
+.theme-input::placeholder,
+.theme-textarea::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+.theme-input:focus-visible,
+.theme-select:focus-visible,
+.theme-textarea:focus-visible,
+.theme-button:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Tables */
+.theme-table-wrap {
+  overflow: auto;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--card));
+}
+
+.theme-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: hsl(var(--foreground));
+}
+
+.theme-table th {
+  background: hsl(var(--table-header));
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  text-align: left;
+}
+
+.theme-table th,
+.theme-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.theme-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Status labels */
+.theme-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.theme-badge--success {
+  border-color: hsl(var(--success) / 0.25);
+  background: hsl(var(--success) / 0.1);
+  color: hsl(var(--success));
+}
+
+.theme-badge--warning {
+  border-color: hsl(var(--warning) / 0.3);
+  background: hsl(var(--warning) / 0.12);
+  color: hsl(var(--warning-foreground));
+}
+
+.theme-badge--danger {
+  border-color: hsl(var(--destructive) / 0.25);
+  background: hsl(var(--destructive) / 0.1);
+  color: hsl(var(--destructive));
+}
+
+/* Dialog/modal content box */
+.theme-modal {
+  width: min(600px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+  box-shadow: var(--shadow-lg);
+}
+
+/* Utility for muted text */
+.theme-muted {
+  color: hsl(var(--muted-foreground));
+}
+
+@media (max-width: 600px) {
+  .theme-card,
+  .theme-box {
+    padding: 12px;
+  }
+
+  .theme-table th,
+  .theme-table td {
+    padding: 8px;
+  }
+}
+
+/* HTML usage example:
+
+<section class="theme-card">
+  <h2 class="theme-card__title">Project overview</h2>
+  <p class="theme-card__description">Details go here.</p>
+  <input class="theme-input" placeholder="Search..." />
+  <button class="theme-button">Save</button>
+  <span class="theme-badge theme-badge--success">Active</span>
+</section>
+
+*/
