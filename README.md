@@ -84,27 +84,15 @@ the user to select a workspace. The selected hospital ID is sent with
 hospital-scoped API requests, and the backend validates membership and role on
 every request; browser storage is not treated as authorization.
 
-Configure Gmail SMTP in the ignored local file `backend\.env` before sending
-real invitations:
+Production invitations and password-reset emails use Resend's HTTPS API. Set
+`RESEND_API_KEY` and `DJANGO_DEFAULT_FROM_EMAIL` in the backend host's secret
+environment configuration. Verify a domain you control with Resend and use a
+sender on that domain; do not put API keys in the frontend or source control.
+See `EMAIL_DELIVERY.md` in the separately maintained backend repository.
 
-```dotenv
-DJANGO_EMAIL_HOST=smtp.gmail.com
-DJANGO_EMAIL_PORT=587
-DJANGO_EMAIL_HOST_USER=your-gmail-address@gmail.com
-DJANGO_EMAIL_HOST_PASSWORD=your-google-app-password
-DJANGO_EMAIL_USE_TLS=True
-FRONTEND_BASE_URL=http://localhost:5173
-```
-
-Use a Google App Password (with 2-Step Verification enabled), not the normal
-Gmail password; remove any display spaces from the App Password. Keep it only
-in `backend\.env`; never commit it or paste it into chat. When both email
-credentials are set, Django selects SMTP automatically and uses the Gmail
-address as the sender unless `DJANGO_DEFAULT_FROM_EMAIL` is provided. If
-credentials are blank in local development, Django uses its console backend
-and prints invitation links in the terminal running `manage.py runserver`. Set
-`FRONTEND_BASE_URL` to a URL the invited person can reach; `localhost` only
-works on the same computer.
+During local development (`DJANGO_DEBUG=True`), email is written to the
+`manage.py runserver` terminal instead of being sent. Treat those local
+activation links as secrets and use test accounts only.
 
 Staff invitation endpoints are hospital-admin-only, and invitation tokens are
 stored as hashes rather than plaintext. Resending a pending invite generates a
