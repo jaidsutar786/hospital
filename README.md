@@ -84,11 +84,11 @@ the user to select a workspace. The selected hospital ID is sent with
 hospital-scoped API requests, and the backend validates membership and role on
 every request; browser storage is not treated as authorization.
 
-Production invitations and password-reset emails use Resend's HTTPS API. Set
-`RESEND_API_KEY` and `DJANGO_DEFAULT_FROM_EMAIL` in the backend host's secret
-environment configuration. Verify a domain you control with Resend and use a
-sender on that domain; do not put API keys in the frontend or source control.
-See `EMAIL_DELIVERY.md` in the separately maintained backend repository.
+Production invitations and password-reset emails use the Gmail API over HTTPS.
+Configure a Google OAuth client, a refresh token with only the `gmail.send`
+scope, and the authorized sender in the backend host's secret environment.
+Google OAuth verification and testing-mode token expiry may apply; see
+`EMAIL_DELIVERY.md` in the separately maintained backend repository.
 
 During local development (`DJANGO_DEBUG=True`), email is written to the
 `manage.py runserver` terminal instead of being sent. Treat those local
