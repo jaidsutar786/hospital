@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   Building2,
   CalendarPlus,
@@ -393,12 +393,7 @@ export default function Dashboard() {
   }
 
   if (user?.is_superuser) {
-    return (
-      <div className="hospital-dashboard">
-        <p className="hospital-dashboard-empty">Use the platform administration workspace to manage hospitals.</p>
-        <Link className="admin-link-button" to="/platform-admin">Open platform administration</Link>
-      </div>
-    );
+    return <Navigate to="/platform-admin" replace />;
   }
 
   if (selectedMembership && summary) {

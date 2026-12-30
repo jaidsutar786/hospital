@@ -22,7 +22,7 @@ export default function Login() {
     try {
       const account = await login(identifier, password);
       navigate(
-        location.state?.from?.pathname || (account.is_superuser ? '/platform-admin' : '/dashboard'),
+        account.is_superuser ? '/platform-admin' : (location.state?.from?.pathname || '/dashboard'),
         { replace: true },
       );
     } catch (requestError) {
